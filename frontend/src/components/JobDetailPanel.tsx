@@ -34,8 +34,11 @@ function Meta({ label, value }: { label: string; value: string | null }) {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">{title}</h3>
-      <div className="mt-2">{children}</div>
+      <h3 className="rule-label flex items-center gap-3 text-cobalt">
+        <span className="h-px w-5 bg-cobalt/50" aria-hidden />
+        {title}
+      </h3>
+      <div className="mt-4">{children}</div>
     </section>
   );
 }
@@ -72,16 +75,16 @@ function RichText({ value }: { value: string }) {
 
 function DetailSkeleton() {
   return (
-    <div className="space-y-5 p-4" aria-busy="true" aria-label="Loading job details">
+    <div className="space-y-7 p-5 sm:p-7" aria-busy="true" aria-label="Loading job details">
       <div className="flex items-start gap-3">
-        <div className="h-14 w-14 animate-pulse rounded-lg bg-slate-200" />
+        <div className="h-14 w-14 animate-pulse rounded-[3px] bg-slate-200" />
         <div className="flex-1 space-y-2">
-          <div className="h-5 w-3/4 animate-pulse rounded bg-slate-200" />
-          <div className="h-3 w-1/3 animate-pulse rounded bg-slate-100" />
-          <div className="h-5 w-1/2 animate-pulse rounded bg-slate-100" />
+          <div className="h-7 w-3/4 animate-pulse rounded-[2px] bg-slate-200" />
+          <div className="h-3 w-1/3 animate-pulse rounded-[2px] bg-slate-100" />
+          <div className="h-5 w-1/2 animate-pulse rounded-[2px] bg-slate-100" />
         </div>
       </div>
-      <div className="h-24 animate-pulse rounded-lg bg-slate-100" />
+      <div className="h-28 animate-pulse rounded-[2px] bg-slate-100" />
       <div className="space-y-2">
         <div className="h-3 w-full animate-pulse rounded bg-slate-100" />
         <div className="h-3 w-full animate-pulse rounded bg-slate-100" />
@@ -101,7 +104,7 @@ function DetailBody({ job }: { job: JobDetail }) {
   );
 
   return (
-    <div className="space-y-5 p-4">
+    <div className="space-y-8 p-5 sm:p-7">
       <div className="flex items-start gap-3">
         <CompanyLogo
           name={job.company.company_name}
@@ -109,8 +112,8 @@ function DetailBody({ job }: { job: JobDetail }) {
           size="lg"
         />
         <div className="min-w-0">
-          <h1 className="text-base font-semibold leading-snug text-slate-900">{job.title}</h1>
-          <p className="mt-0.5 text-sm text-slate-600">{job.company.company_name}</p>
+          <h1 className="display-title text-2xl font-bold leading-tight text-ink">{job.title}</h1>
+          <p className="mt-1 text-sm font-medium text-slate-600">{job.company.company_name}</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {job.employment_type && (
               <span className={cn("tag", employmentBadgeClass(job.employment_type))}>
@@ -129,7 +132,7 @@ function DetailBody({ job }: { job: JobDetail }) {
         </div>
       </div>
 
-      <dl className="grid grid-cols-2 gap-x-3 gap-y-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+      <dl className="grid grid-cols-2 gap-x-5 gap-y-5 border-y border-ink/10 py-5 sm:grid-cols-3">
         <Meta label="Location" value={job.location} />
         <Meta label="Department" value={job.department} />
         <Meta label="Employment" value={job.employment_type} />
@@ -145,11 +148,11 @@ function DetailBody({ job }: { job: JobDetail }) {
       </dl>
 
       {salary && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">
+        <div className="border-l-4 border-moss bg-moss/10 px-4 py-3">
+          <p className="rule-label text-moss">
             Compensation
           </p>
-          <p className="mt-0.5 text-sm font-semibold text-emerald-900">{salary}</p>
+          <p className="mt-1 text-sm font-bold text-ink">{salary}</p>
         </div>
       )}
 
@@ -157,6 +160,16 @@ function DetailBody({ job }: { job: JobDetail }) {
         <Section title="About this role">
           <RichText value={job.description} />
         </Section>
+      )}
+
+      {!job.description && !job.requirements && !job.responsibilities && (
+        <div className="border-l-4 border-coral bg-coral/10 px-4 py-4">
+          <p className="text-sm font-bold text-ink">Description not available</p>
+          <p className="mt-1 text-sm leading-6 text-slate-600">
+            This source has not published a full description. The original posting may include
+            more information.
+          </p>
+        </div>
       )}
 
       {job.requirements && (
@@ -188,12 +201,12 @@ function DetailBody({ job }: { job: JobDetail }) {
           {job.sources.map((source) => (
             <li
               key={source.source_id}
-              className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2"
+              className="flex items-center justify-between gap-2 border-b border-slate-200 py-3"
             >
               <div className="min-w-0">
                 <span
                   className={cn(
-                    "inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ring-1 ring-inset",
+                    "inline-flex items-center rounded-[2px] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] ring-1 ring-inset",
                     providerBadgeClass(source.ats_provider),
                   )}
                 >
@@ -208,7 +221,7 @@ function DetailBody({ job }: { job: JobDetail }) {
                   href={source.original_job_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-indigo-600 hover:underline"
+                  className="focus-ring inline-flex shrink-0 items-center gap-1 text-xs font-bold text-cobalt hover:underline"
                 >
                   Original
                   <ExternalLink className="h-3 w-3" aria-hidden />
@@ -222,12 +235,12 @@ function DetailBody({ job }: { job: JobDetail }) {
       </Section>
 
       {job.duplicate_of_job_id && (
-        <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+        <p className="border-l-4 border-amber-500 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-800">
           This posting also appears from another source and has been linked as a duplicate.
         </p>
       )}
 
-      <div className="space-y-1 border-t border-slate-100 pt-3 text-[11px] text-slate-400">
+      <div className="space-y-1 border-t border-ink/10 pt-4 text-[11px] text-slate-400">
         <p>Posted {job.posted_at ? formatDate(job.posted_at) : "not disclosed"}</p>
         <p>Last verified {formatRelative(job.last_synced_at ?? job.last_seen_at)}</p>
       </div>
@@ -264,19 +277,19 @@ export function JobDetailPanel({ jobId, onClose }: JobDetailPanelProps) {
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-white">
-      <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-4 py-3">
+      <div className="flex items-start justify-between gap-3 border-b border-ink/10 bg-paper px-5 py-4 sm:px-7">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-            Job details
+          <p className="rule-label text-cobalt">
+            Role brief
           </p>
-          <h2 className="mt-0.5 truncate text-sm font-semibold text-slate-900">
+          <h2 className="mt-1 truncate text-sm font-bold text-ink">
             {job?.company.company_name ?? "Loading job"}
           </h2>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="shrink-0 rounded-lg border border-slate-200 p-1.5 text-slate-500 transition hover:bg-slate-50 hover:text-slate-800"
+          className="focus-ring shrink-0 rounded-[2px] border border-slate-300 p-1.5 text-slate-500 transition hover:border-cobalt hover:text-cobalt"
           aria-label="Close job details"
         >
           <X className="h-4 w-4" />
@@ -289,12 +302,12 @@ export function JobDetailPanel({ jobId, onClose }: JobDetailPanelProps) {
         {!loading && error && (
           <div className="p-6 text-center">
             <AlertCircle className="mx-auto h-8 w-8 text-rose-400" aria-hidden />
-            <p className="mt-3 text-sm font-semibold text-slate-900">Could not load this job</p>
+            <p className="mt-3 text-sm font-bold text-ink">Could not load this job</p>
             <p className="mt-1 text-sm text-slate-500">{error}</p>
             <button
               type="button"
               onClick={() => setReloadKey((key) => key + 1)}
-              className="mt-4 inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-400"
+              className="focus-ring mt-4 inline-flex items-center gap-2 rounded-[2px] border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700 transition hover:border-cobalt hover:text-cobalt"
             >
               <RefreshCw className="h-4 w-4" aria-hidden />
               Try again
@@ -306,12 +319,12 @@ export function JobDetailPanel({ jobId, onClose }: JobDetailPanelProps) {
       </div>
 
       {job && (
-        <div className="border-t border-slate-200 bg-white p-4">
+        <div className="border-t border-ink/10 bg-paper p-5 sm:p-6">
           <a
             href={job.application_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40"
+            className="focus-ring flex w-full items-center justify-center gap-2 rounded-[2px] bg-cobalt px-4 py-3 text-sm font-bold text-white transition hover:bg-ink"
           >
             Apply on {providerLabel(job.primary_ats_provider)}
             <ExternalLink className="h-4 w-4" aria-hidden />

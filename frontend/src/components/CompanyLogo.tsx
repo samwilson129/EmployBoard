@@ -28,7 +28,7 @@ export function CompanyLogo({ name, logoUrl, size = "md", className }: CompanyLo
   return (
     <div
       className={cn(
-        "flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 font-semibold",
+        "flex shrink-0 items-center justify-center overflow-hidden rounded-[3px] border border-ink/10 font-semibold",
         SIZES[size],
         showImage ? "bg-white" : avatarColor(name),
         className,
@@ -39,7 +39,7 @@ export function CompanyLogo({ name, logoUrl, size = "md", className }: CompanyLo
         <img
           src={logoUrl as string}
           alt=""
-          className="h-full w-full object-contain p-1"
+          className="h-full w-full bg-white object-contain p-1.5"
           loading="lazy"
           onError={() => setFailed(true)}
         />

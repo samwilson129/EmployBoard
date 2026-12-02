@@ -165,13 +165,13 @@ export function initials(name: string): string {
 }
 
 const AVATAR_COLORS = [
-  "bg-indigo-100 text-indigo-700",
-  "bg-emerald-100 text-emerald-700",
+  "bg-cobalt/10 text-cobalt",
+  "bg-moss/10 text-moss",
+  "bg-coral/10 text-[#a8492f]",
+  "bg-slate-200 text-ink",
   "bg-amber-100 text-amber-800",
   "bg-sky-100 text-sky-700",
   "bg-rose-100 text-rose-700",
-  "bg-violet-100 text-violet-700",
-  "bg-teal-100 text-teal-700",
 ];
 
 export function avatarColor(name: string): string {

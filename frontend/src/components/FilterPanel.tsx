@@ -113,6 +113,15 @@ function LocationInput({ value, suggestions, onChange }: LocationInputProps) {
   );
 }
 
+function FilterGroup({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="border-t border-ink/10 pt-4 first:border-t-0 first:pt-0">
+      <p className="rule-label mb-3">{label}</p>
+      <div className="space-y-4">{children}</div>
+    </div>
+  );
+}
+
 export function FilterPanel({
   filters,
   facets,
@@ -127,102 +136,103 @@ export function FilterPanel({
   return (
     <div>
       {showHeader && (
-        <div className="flex items-center justify-between">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <SlidersHorizontal className="h-4 w-4 text-slate-400" aria-hidden />
-            Filters
+        <div className="flex items-start justify-between gap-4">
+          <h2 className="display-title flex items-center gap-2 text-xl font-bold tracking-tight text-ink">
+            <SlidersHorizontal className="h-4 w-4 text-cobalt" aria-hidden />
+            Refine
           </h2>
           {activeCount > 0 && (
             <button
               type="button"
               onClick={onReset}
-              className="text-xs font-medium text-indigo-600 transition hover:text-indigo-700"
+              className="focus-ring text-[10px] font-bold uppercase tracking-[0.14em] text-cobalt transition hover:text-ink"
             >
-              Reset
+              Reset all
             </button>
           )}
         </div>
       )}
 
-      <div className={showHeader ? "mt-4 space-y-4" : "space-y-4"}>
-        <LocationInput
-          value={filters.location}
-          suggestions={topLocations}
-          onChange={(location) => onChange({ location })}
-        />
+      <div className={showHeader ? "mt-6 space-y-5" : "space-y-5"}>
+        <FilterGroup label="Place & company">
+          <LocationInput
+            value={filters.location}
+            suggestions={topLocations}
+            onChange={(location) => onChange({ location })}
+          />
+          <SelectField
+            id="filter-company"
+            label="Company"
+            value={filters.company}
+            onChange={(company) => onChange({ company })}
+          >
+            <option value="">All companies</option>
+            {companies.map((company) => (
+              <option key={company.company_id} value={company.company_id}>
+                {company.company_name} ({formatNumber(company.active_job_count)})
+              </option>
+            ))}
+          </SelectField>
+        </FilterGroup>
 
-        <SelectField
-          id="filter-company"
-          label="Company"
-          value={filters.company}
-          onChange={(company) => onChange({ company })}
-        >
-          <option value="">All companies</option>
-          {companies.map((company) => (
-            <option key={company.company_id} value={company.company_id}>
-              {company.company_name} ({formatNumber(company.active_job_count)})
-            </option>
-          ))}
-        </SelectField>
+        <FilterGroup label="Timing & source">
+          <SelectField
+            id="filter-date"
+            label="Date posted"
+            value={filters.date_posted}
+            onChange={(value) => onChange({ date_posted: value as JobFilters["date_posted"] })}
+          >
+            <option value="all">Any time</option>
+            {Object.entries(DATE_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </SelectField>
+          <FacetSelect
+            id="filter-source"
+            label="Source"
+            allLabel="All sources"
+            value={filters.ats}
+            facets={facets?.ats_providers ?? []}
+            onChange={(ats) => onChange({ ats })}
+          />
+        </FilterGroup>
 
-        <SelectField
-          id="filter-date"
-          label="Date posted"
-          value={filters.date_posted}
-          onChange={(value) => onChange({ date_posted: value as JobFilters["date_posted"] })}
-        >
-          <option value="all">Any time</option>
-          {Object.entries(DATE_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </SelectField>
-
-        <FacetSelect
-          id="filter-employment"
-          label="Employment type"
-          allLabel="Any type"
-          value={filters.employment_type}
-          facets={facets?.employment_types ?? []}
-          onChange={(employment_type) => onChange({ employment_type })}
-        />
-
-        <FacetSelect
-          id="filter-workplace"
-          label="Workplace"
-          allLabel="Any workplace"
-          value={filters.workplace_type}
-          facets={facets?.workplace_types ?? []}
-          onChange={(workplace_type) => onChange({ workplace_type })}
-        />
-
-        <FacetSelect
-          id="filter-experience"
-          label="Experience"
-          allLabel="Any level"
-          value={filters.experience_level}
-          facets={facets?.experience_levels ?? []}
-          onChange={(experience_level) => onChange({ experience_level })}
-        />
-
-        <FacetSelect
-          id="filter-department"
-          label="Department"
-          allLabel="All departments"
-          value={filters.department}
-          facets={facets?.departments ?? []}
-          onChange={(department) => onChange({ department })}
-        />
-
-        <FacetSelect
-          id="filter-source"
-          label="Source"
-          allLabel="All sources"
-          value={filters.ats}
-          facets={facets?.ats_providers ?? []}
-          onChange={(ats) => onChange({ ats })}
-        />
+        <FilterGroup label="Role profile">
+          <FacetSelect
+            id="filter-employment"
+            label="Employment type"
+            allLabel="Any type"
+            value={filters.employment_type}
+            facets={facets?.employment_types ?? []}
+            onChange={(employment_type) => onChange({ employment_type })}
+          />
+          <FacetSelect
+            id="filter-workplace"
+            label="Workplace"
+            allLabel="Any workplace"
+            value={filters.workplace_type}
+            facets={facets?.workplace_types ?? []}
+            onChange={(workplace_type) => onChange({ workplace_type })}
+          />
+          <FacetSelect
+            id="filter-experience"
+            label="Experience"
+            allLabel="Any level"
+            value={filters.experience_level}
+            facets={facets?.experience_levels ?? []}
+            onChange={(experience_level) => onChange({ experience_level })}
+          />
+          <FacetSelect
+            id="filter-department"
+            label="Department"
+            allLabel="All departments"
+            value={filters.department}
+            facets={facets?.departments ?? []}
+            onChange={(department) => onChange({ department })}
+          />
+        </FilterGroup>
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import { ArrowUpRight, Clock, Layers, MapPin } from "lucide-react";
+import { ArrowUpRight, Clock3, Layers3, MapPin } from "lucide-react";
 import type { KeyboardEvent } from "react";
 
 import {
@@ -38,8 +38,8 @@ export function JobCard({ job, selected, onSelect }: JobCardProps) {
   return (
     <article
       className={cn(
-        "job-card group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40",
-        selected && "border-indigo-300 ring-1 ring-indigo-200",
+        "job-card group cursor-pointer focus-ring",
+        selected && "border-l-4 border-l-cobalt bg-cobalt/5 pl-3 sm:pl-4",
       )}
       onClick={() => onSelect(job.job_id)}
       onKeyDown={handleKeyDown}
@@ -58,10 +58,10 @@ export function JobCard({ job, selected, onSelect }: JobCardProps) {
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h3 className="truncate text-sm font-semibold text-slate-900 transition group-hover:text-indigo-700">
+              <h3 className="truncate text-base font-bold tracking-[-0.01em] text-ink transition group-hover:text-cobalt sm:text-lg">
                 {job.title}
               </h3>
-              <p className="mt-0.5 truncate text-sm text-slate-600">
+              <p className="mt-1 truncate text-sm font-medium text-slate-600">
                 {job.company.company_name}
               </p>
             </div>
@@ -70,7 +70,7 @@ export function JobCard({ job, selected, onSelect }: JobCardProps) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={(event) => event.stopPropagation()}
-              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:text-indigo-700"
+              className="focus-ring inline-flex shrink-0 items-center gap-1 border-b border-cobalt/40 px-1 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-cobalt transition hover:border-cobalt hover:text-ink"
               aria-label={`Apply for ${job.title} at ${job.company.company_name} on ${providerLabel(job.primary_ats_provider)}`}
             >
               Apply
@@ -80,25 +80,25 @@ export function JobCard({ job, selected, onSelect }: JobCardProps) {
 
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
             {job.location && (
-              <span className="inline-flex min-w-0 items-center gap-1">
-                <MapPin className="h-3 w-3 shrink-0" aria-hidden />
+              <span className="inline-flex min-w-0 items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-coral" aria-hidden />
                 <span className="truncate">{job.location}</span>
               </span>
             )}
             {job.department && (
-              <span className="inline-flex min-w-0 items-center gap-1">
-                <Layers className="h-3 w-3 shrink-0" aria-hidden />
+              <span className="inline-flex min-w-0 items-center gap-1.5">
+                <Layers3 className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden />
                 <span className="truncate">{job.department}</span>
               </span>
             )}
-            <span className="inline-flex items-center gap-1">
-              <Clock className="h-3 w-3 shrink-0" aria-hidden />
+            <span className="inline-flex items-center gap-1.5">
+              <Clock3 className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden />
               {job.posted_at ? `Posted ${formatRelative(posted)}` : `Added ${formatRelative(posted)}`}
             </span>
           </div>
 
           {job.description_snippet && (
-            <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-500">
+            <p className="mt-3 line-clamp-2 max-w-3xl text-sm leading-6 text-slate-600">
               {job.description_snippet}
             </p>
           )}
@@ -118,13 +118,13 @@ export function JobCard({ job, selected, onSelect }: JobCardProps) {
               <span className="tag bg-slate-100 text-slate-600">{job.experience_level}</span>
             )}
             {salary && (
-              <span className="tag bg-emerald-50 text-emerald-800">{salary}</span>
+              <span className="tag bg-moss/10 text-moss">{salary}</span>
             )}
 
             {job.primary_ats_provider && (
               <span
                 className={cn(
-                  "ml-auto inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ring-1 ring-inset",
+                  "ml-auto inline-flex items-center rounded-[2px] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] ring-1 ring-inset",
                   providerBadgeClass(job.primary_ats_provider),
                 )}
               >

@@ -31,7 +31,7 @@ export function activeFilterChips(
   companies: CompanyOut[],
 ): FilterChip[] {
   const chips: FilterChip[] = [];
-  if (filters.q.trim()) chips.push({ key: "q", label: `"${filters.q.trim()}"` });
+  if (filters.q.trim()) chips.push({ key: "q", label: `Search: ${filters.q.trim()}` });
   if (filters.location.trim()) {
     chips.push({ key: "location", label: `Location: ${filters.location.trim()}` });
   }

@@ -43,7 +43,7 @@ export function Pagination({
 
   return (
     <nav
-      className="mt-5 flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-between"
+      className="mt-8 flex flex-col gap-3 border-t border-ink/10 pt-5 sm:flex-row sm:items-center sm:justify-between"
       aria-label="Job results pages"
     >
       <div className="flex items-center gap-3 text-xs text-slate-500">
@@ -60,7 +60,7 @@ export function Pagination({
           value={limit}
           disabled={disabled}
           onChange={(event) => onLimitChange(Number(event.target.value))}
-          className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+          className="rounded-[2px] border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-700 outline-none focus:border-cobalt focus:ring-2 focus:ring-cobalt/20"
         >
           <option value={20}>20 / page</option>
           <option value={50}>50 / page</option>
@@ -74,7 +74,7 @@ export function Pagination({
             type="button"
             onClick={() => onPageChange(page - 1)}
             disabled={page <= 1 || disabled}
-            className="inline-flex h-8 items-center gap-1 rounded-md border border-slate-300 bg-white px-2 text-xs font-medium text-slate-700 transition hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-40"
+            className="focus-ring inline-flex h-8 items-center gap-1 rounded-[2px] border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 transition hover:border-cobalt hover:text-cobalt disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
             Prev
@@ -93,10 +93,10 @@ export function Pagination({
                 disabled={disabled}
                 aria-current={item === page ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-8 min-w-8 items-center justify-center rounded-md border px-2 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40",
+                  "focus-ring inline-flex h-8 min-w-8 items-center justify-center rounded-[2px] border px-2 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-40",
                   item === page
-                    ? "border-indigo-600 bg-indigo-600 text-white"
-                    : "border-slate-300 bg-white text-slate-700 hover:border-slate-400",
+                    ? "border-cobalt bg-cobalt text-white"
+                    : "border-slate-300 bg-white text-slate-700 hover:border-cobalt hover:text-cobalt",
                 )}
               >
                 {item}
@@ -108,7 +108,7 @@ export function Pagination({
             type="button"
             onClick={() => onPageChange(page + 1)}
             disabled={page >= pages || disabled}
-            className="inline-flex h-8 items-center gap-1 rounded-md border border-slate-300 bg-white px-2 text-xs font-medium text-slate-700 transition hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-40"
+            className="focus-ring inline-flex h-8 items-center gap-1 rounded-[2px] border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 transition hover:border-cobalt hover:text-cobalt disabled:cursor-not-allowed disabled:opacity-40"
           >
             Next
             <ChevronRight className="h-3.5 w-3.5" aria-hidden />

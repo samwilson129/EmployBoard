@@ -15,6 +15,14 @@ export default {
           "Segoe UI",
           "sans-serif",
         ],
+        display: ["Georgia", "Cambria", "Times New Roman", "serif"],
+      },
+      colors: {
+        ink: "#18242b",
+        paper: "#f7f5ef",
+        cobalt: "#2457d6",
+        coral: "#e36d4d",
+        moss: "#47705b",
       },
       boxShadow: {
         card: "0 1px 2px rgba(15, 23, 42, 0.04)",

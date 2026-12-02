@@ -15,14 +15,14 @@ export function ActiveFilters({ filters, companies, onRemove, onReset }: ActiveF
   if (chips.length === 0) return null;
 
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-1.5">
+    <div className="mt-4 flex flex-wrap items-center gap-2">
       {chips.map((chip) => (
         <span key={chip.key} className="filter-chip">
           <span className="max-w-[220px] truncate">{chip.label}</span>
           <button
             type="button"
             onClick={() => onRemove(chip.key)}
-            className="rounded-full p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            className="focus-ring rounded-[2px] p-0.5 text-cobalt/60 transition hover:bg-cobalt/10 hover:text-cobalt"
             aria-label={`Remove filter: ${chip.label}`}
           >
             <X className="h-3 w-3" />
@@ -32,7 +32,7 @@ export function ActiveFilters({ filters, companies, onRemove, onReset }: ActiveF
       <button
         type="button"
         onClick={onReset}
-        className="ml-1 text-xs font-medium text-slate-500 underline decoration-slate-300 underline-offset-2 transition hover:text-indigo-600"
+        className="focus-ring ml-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500 underline decoration-slate-300 underline-offset-2 transition hover:text-cobalt"
       >
         Clear all
       </button>

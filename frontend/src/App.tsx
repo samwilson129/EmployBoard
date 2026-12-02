@@ -30,12 +30,17 @@ export default function App() {
 
   const [searchText, setSearchText] = useState(filters.q);
   const debouncedSearch = useDebouncedValue(searchText, 350);
+  const filtersQRef = useRef(filters.q);
 
   useEffect(() => {
-    if (debouncedSearch !== filters.q) {
+    filtersQRef.current = filters.q;
+  }, [filters.q]);
+
+  useEffect(() => {
+    if (debouncedSearch !== filtersQRef.current) {
       updateFilters({ q: debouncedSearch });
     }
-  }, [debouncedSearch, filters.q, updateFilters]);
+  }, [debouncedSearch, updateFilters]);
 
   useEffect(() => {
     setSearchText(filters.q);
@@ -87,9 +92,14 @@ export default function App() {
   }, [filters, reloadToken]);
 
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const isLg = useMediaQuery("(min-width: 1024px)");
   const isXl = useMediaQuery("(min-width: 1280px)");
   const detailIsDrawer = Boolean(selectedJobId) && !isXl;
   useBodyScrollLock(filtersOpen || detailIsDrawer);
+
+  useEffect(() => {
+    if (isLg) setFiltersOpen(false);
+  }, [isLg]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -112,6 +122,18 @@ export default function App() {
   }, [filters.page]);
 
   const handleSearchChange = useCallback((value: string) => setSearchText(value), []);
+
+  const handleExampleSearch = useCallback(
+    (value: string) => {
+      setSearchText(value);
+      updateFilters({ q: value, page: 1 });
+    },
+    [updateFilters],
+  );
+
+  const handleSearchSubmit = useCallback(() => {
+    updateFilters({ q: searchText.trim(), page: 1 });
+  }, [searchText, updateFilters]);
 
   const handleFilterChange = useCallback(
     (patch: Partial<JobFilters>) => updateFilters(patch),
@@ -142,114 +164,166 @@ export default function App() {
     />
   );
 
+  const filterPanelBare = (
+    <FilterPanel
+      filters={filters}
+      facets={facets}
+      companies={companies}
+      onChange={handleFilterChange}
+      onReset={handleReset}
+      showHeader={false}
+    />
+  );
+
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-paper">
       <Header stats={stats} loading={!stats} />
 
-      <main className="mx-auto max-w-[1400px] px-4 py-5 sm:px-6 lg:px-8">
-        <div className="flex items-start gap-6">
-          <aside className="hidden w-64 shrink-0 lg:block">
-            <div className="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto scroll-slim rounded-xl border border-slate-200 bg-white p-4">
-              {filterPanel}
+      <main>
+        <section className="relative overflow-hidden border-b border-ink/10 bg-[#eeece4]">
+          <div className="paper-grid absolute inset-0 opacity-60" aria-hidden />
+          <div className="relative mx-auto max-w-[1480px] px-5 py-12 sm:px-8 sm:py-16 lg:px-10 lg:py-20">
+            <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-end">
+              <div className="max-w-3xl">
+                <p className="rule-label flex items-center gap-3 text-cobalt">
+                  <span className="h-px w-8 bg-cobalt" aria-hidden />
+                  A clearer way to find your next role
+                </p>
+                <h1 className="display-title mt-5 max-w-3xl text-4xl font-bold leading-[0.98] text-ink sm:text-6xl xl:text-7xl">
+                  Find the work worth working for.
+                </h1>
+                <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
+                  One considered index of open roles from the companies and sources that matter.
+                  Search broadly, refine quickly, and apply where the work lives.
+                </p>
+              </div>
+              <div className="hidden border-l border-ink/15 pl-6 lg:block">
+                <p className="rule-label text-coral">How it works</p>
+                <p className="mt-3 text-sm leading-6 text-slate-600">
+                  Describe the opportunity you want in plain language. EmployBoard searches
+                  titles, companies, skills, locations, and departments together.
+                </p>
+              </div>
             </div>
-          </aside>
 
-          <section className="min-w-0 flex-1" aria-label="Job results">
-            <SearchToolbar
-              search={searchText}
-              onSearchChange={handleSearchChange}
-              sort={filters.sort}
-              onSortChange={(sort) => updateFilters({ sort })}
-              activeFilterCount={activeFilterCount}
-              onOpenFilters={() => setFiltersOpen(true)}
-            />
+            <div className="mt-8 max-w-4xl sm:mt-10">
+              <SearchToolbar
+                search={searchText}
+                onSearchChange={handleSearchChange}
+                sort={filters.sort}
+                onSortChange={(sort) => updateFilters({ sort })}
+                activeFilterCount={activeFilterCount}
+                onOpenFilters={() => setFiltersOpen(true)}
+                onSubmit={handleSearchSubmit}
+                examples={["Remote product design", "Climate roles in Europe", "Senior data analyst"]}
+                onExampleSelect={handleExampleSearch}
+                hero
+              />
+            </div>
+          </div>
+        </section>
 
-            <ActiveFilters
-              filters={filters}
-              companies={companies}
-              onRemove={handleRemoveFilter}
-              onReset={handleReset}
-            />
+        <div id="results" className="mx-auto max-w-[1480px] px-5 py-10 sm:px-8 lg:px-10 lg:py-14">
+          <div className="flex items-start gap-8">
+            {isLg && (
+              <aside className="w-60 shrink-0">
+                <div className="sticky top-5 max-h-[calc(100vh-2.5rem)] overflow-y-auto scroll-slim pr-6">
+                  {filterPanel}
+                </div>
+              </aside>
+            )}
 
-            <div ref={resultsRef} className="mt-4 scroll-mt-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="text-sm text-slate-600">
-                  {jobs ? (
+            <section className="min-w-0 flex-1" aria-label="Job results">
+              <ActiveFilters
+                filters={filters}
+                companies={companies}
+                onRemove={handleRemoveFilter}
+                onReset={handleReset}
+              />
+
+              <div ref={resultsRef} className="scroll-mt-6">
+                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink/10 pb-5">
+                  <div>
+                    <p className="rule-label text-cobalt">Search results</p>
+                    <h2 className="display-title mt-2 text-3xl font-bold text-ink">
+                      {filters.q.trim() ? `Roles matching “${filters.q.trim()}”` : "Latest opportunities"}
+                    </h2>
+                  </div>
+                  <p className="text-right text-sm text-slate-500">
+                    {jobs ? (
+                      <>
+                        <span className="font-bold text-ink">
+                          {formatNumber(jobs.total)}
+                        </span>{" "}
+                        {jobs.total === 1 ? "job" : "jobs"}
+                      </>
+                    ) : (
+                      "Loading jobs..."
+                    )}
+                    {jobsLoading && jobs && (
+                      <span className="mt-1 block text-xs text-slate-400">Updating results…</span>
+                    )}
+                  </p>
+                </div>
+
+                <div className="mt-2">
+                  {jobsLoading && !jobs ? (
+                    <JobListSkeleton />
+                  ) : jobsError ? (
+                    <ErrorState message={jobsError} onRetry={handleRetry} />
+                  ) : jobs && jobs.items.length === 0 ? (
+                    <EmptyState onReset={handleReset} hasFilters={activeFilterCount > 0} />
+                  ) : (
                     <>
-                      <span className="font-semibold text-slate-900">
-                        {formatNumber(jobs.total)}
-                      </span>{" "}
-                      {jobs.total === 1 ? "job" : "jobs"}
-                      {filters.q.trim() && (
-                        <span className="text-slate-400"> matching "{filters.q.trim()}"</span>
+                      <div
+                        className={cn(
+                          "border-t border-slate-200 transition-opacity",
+                          jobsLoading && "pointer-events-none opacity-60",
+                        )}
+                      >
+                        {jobs?.items.map((job) => (
+                          <JobCard
+                            key={job.job_id}
+                            job={job}
+                            selected={job.job_id === selectedJobId}
+                            onSelect={selectJob}
+                          />
+                        ))}
+                      </div>
+
+                      {jobs && (
+                        <Pagination
+                          page={jobs.page}
+                          pages={jobs.pages}
+                          total={jobs.total}
+                          limit={jobs.limit}
+                          disabled={jobsLoading}
+                          onPageChange={(page) => updateFilters({ page }, false)}
+                          onLimitChange={(limit) => updateFilters({ limit, page: 1 }, false)}
+                        />
                       )}
                     </>
-                  ) : (
-                    "Loading jobs..."
                   )}
-                </p>
-                {jobsLoading && jobs && (
-                  <span className="text-xs text-slate-400">Updating results...</span>
-                )}
+                </div>
               </div>
+            </section>
 
-              <div className="mt-3">
-                {jobsLoading && !jobs ? (
-                  <JobListSkeleton />
-                ) : jobsError ? (
-                  <ErrorState message={jobsError} onRetry={handleRetry} />
-                ) : jobs && jobs.items.length === 0 ? (
-                  <EmptyState onReset={handleReset} hasFilters={activeFilterCount > 0} />
-                ) : (
-                  <>
-                    <div
-                      className={cn(
-                        "space-y-3 transition-opacity",
-                        jobsLoading && "pointer-events-none opacity-60",
-                      )}
-                    >
-                      {jobs?.items.map((job) => (
-                        <JobCard
-                          key={job.job_id}
-                          job={job}
-                          selected={job.job_id === selectedJobId}
-                          onSelect={selectJob}
-                        />
-                      ))}
-                    </div>
-
-                    {jobs && (
-                      <Pagination
-                        page={jobs.page}
-                        pages={jobs.pages}
-                        total={jobs.total}
-                        limit={jobs.limit}
-                        disabled={jobsLoading}
-                        onPageChange={(page) => updateFilters({ page }, false)}
-                        onLimitChange={(limit) => updateFilters({ limit, page: 1 }, false)}
-                      />
-                    )}
-                  </>
-                )}
-              </div>
-            </div>
-          </section>
-
-          {selectedJobId && (
-            <>
-              <div
-                className="fixed inset-0 z-40 bg-slate-900/40 xl:hidden"
-                onClick={() => selectJob(null)}
-                role="presentation"
-              />
-              <aside
-                className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l border-slate-200 bg-white shadow-2xl xl:sticky xl:inset-auto xl:top-4 xl:z-auto xl:h-[calc(100vh-2rem)] xl:w-[430px] xl:max-w-none xl:shrink-0 xl:rounded-xl xl:border xl:shadow-card"
-                aria-label="Job details"
-              >
-                <JobDetailPanel jobId={selectedJobId} onClose={() => selectJob(null)} />
-              </aside>
-            </>
-          )}
+            {selectedJobId && (
+              <>
+                <div
+                  className="fixed inset-0 z-40 bg-ink/45 backdrop-blur-[2px] xl:hidden"
+                  onClick={() => selectJob(null)}
+                  role="presentation"
+                />
+                <aside
+                  className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l border-ink/10 bg-white shadow-2xl xl:sticky xl:inset-auto xl:top-5 xl:z-auto xl:h-[calc(100vh-2.5rem)] xl:w-[440px] xl:max-w-none xl:shrink-0 xl:border xl:shadow-[0_12px_40px_rgba(24,36,43,0.08)]"
+                  aria-label="Job details"
+                >
+                  <JobDetailPanel jobId={selectedJobId} onClose={() => selectJob(null)} />
+                </aside>
+              </>
+            )}
+          </div>
         </div>
       </main>
 
@@ -258,35 +332,35 @@ export default function App() {
       {filtersOpen && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Filters">
           <div
-            className="absolute inset-0 bg-slate-900/40"
+            className="absolute inset-0 bg-ink/45 backdrop-blur-[2px]"
             onClick={() => setFiltersOpen(false)}
             role="presentation"
           />
-          <div className="absolute inset-y-0 left-0 flex w-[88%] max-w-sm flex-col bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-              <h2 className="text-sm font-semibold text-slate-900">Filters</h2>
+          <div className="absolute inset-y-0 left-0 flex w-[88%] max-w-sm flex-col bg-paper shadow-2xl">
+            <div className="flex items-center justify-between border-b border-ink/10 px-5 py-4">
+              <h2 className="display-title text-2xl font-bold text-ink">Refine</h2>
               <button
                 type="button"
                 onClick={() => setFiltersOpen(false)}
-                className="rounded-lg border border-slate-200 p-1.5 text-slate-500 transition hover:bg-slate-50"
+                className="focus-ring rounded-[2px] border border-slate-300 p-1.5 text-slate-500 transition hover:border-cobalt hover:text-cobalt"
                 aria-label="Close filters"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto scroll-slim p-4">{filterPanel}</div>
-            <div className="flex gap-2 border-t border-slate-200 p-4">
+            <div className="flex-1 overflow-y-auto scroll-slim p-4">{filterPanelBare}</div>
+            <div className="flex gap-2 border-t border-ink/10 p-4">
               <button
                 type="button"
                 onClick={handleReset}
-                className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-400"
+                className="focus-ring flex-1 rounded-[2px] border border-slate-300 bg-white px-3 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-slate-700 transition hover:border-cobalt"
               >
                 Clear all
               </button>
               <button
                 type="button"
                 onClick={() => setFiltersOpen(false)}
-                className="flex-1 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
+                className="focus-ring flex-1 rounded-[2px] bg-cobalt px-3 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-white transition hover:bg-ink"
               >
                 Show results
               </button>

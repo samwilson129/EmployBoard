@@ -1,4 +1,4 @@
-import { Briefcase, Building2, Clock, Database } from "lucide-react";
+import { ArrowUpRight, BriefcaseBusiness, Building2, Clock3, Database } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import { formatNumber, formatRelative } from "../lib/format";
@@ -14,13 +14,13 @@ interface StatProps {
 
 function Stat({ icon: Icon, label, value, loading, title }: StatProps) {
   return (
-    <div className="flex items-center gap-2" title={title}>
-      <Icon className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
+    <div className="flex items-center gap-2.5" title={title}>
+      <Icon className="h-4 w-4 shrink-0 text-cobalt" aria-hidden />
       <div className="min-w-0">
-        <dt className="text-[11px] font-medium uppercase tracking-wide text-slate-400">{label}</dt>
-        <dd className="truncate text-sm font-semibold tabular-nums text-slate-900">
+        <dt className="rule-label">{label}</dt>
+        <dd className="mt-0.5 truncate text-sm font-bold tabular-nums text-ink">
           {loading ? (
-            <span className="inline-block h-4 w-10 animate-pulse rounded bg-slate-200" aria-hidden />
+            <span className="inline-block h-4 w-10 animate-pulse rounded-[2px] bg-slate-200" aria-hidden />
           ) : (
             value
           )}
@@ -37,23 +37,33 @@ interface HeaderProps {
 
 export function Header({ stats, loading }: HeaderProps) {
   return (
-    <header className="border-b border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-[1400px] flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
-            <Briefcase className="h-5 w-5" aria-hidden />
-          </div>
-          <div>
-            <p className="text-base font-semibold leading-tight tracking-tight text-slate-900">
-              EmployBoard
-            </p>
-            <p className="text-sm text-slate-500">Every job. Every source. One board.</p>
-          </div>
+    <header className="border-b border-ink/10 bg-paper">
+      <div className="mx-auto flex max-w-[1480px] flex-col gap-5 px-5 py-5 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:px-10">
+        <div className="flex items-center justify-between gap-8">
+          <a href="/" className="focus-ring inline-flex items-center gap-3" aria-label="EmployBoard home">
+            <span className="flex h-10 w-10 items-center justify-center rounded-[3px] bg-ink text-paper">
+              <BriefcaseBusiness className="h-5 w-5" aria-hidden />
+            </span>
+            <span>
+              <span className="display-title block text-[22px] font-bold leading-none text-ink">
+                EmployBoard
+              </span>
+              <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
+                The open job index
+              </span>
+            </span>
+          </a>
+          <nav className="hidden items-center gap-6 text-xs font-bold uppercase tracking-[0.14em] text-slate-500 md:flex">
+            <a href="#results" className="transition hover:text-cobalt">Discover</a>
+            <a href="#sources" className="inline-flex items-center gap-1 transition hover:text-cobalt">
+              Sources <ArrowUpRight className="h-3 w-3" aria-hidden />
+            </a>
+          </nav>
         </div>
 
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-x-5 gap-y-3 border-t border-ink/10 pt-4 sm:grid-cols-4 sm:border-t-0 sm:pt-0 lg:gap-x-7">
           <Stat
-            icon={Briefcase}
+            icon={BriefcaseBusiness}
             label="Active jobs"
             value={stats ? formatNumber(stats.total_active_jobs) : "—"}
             loading={loading}
@@ -74,7 +84,7 @@ export function Header({ stats, loading }: HeaderProps) {
             title="Applicant tracking systems integrated"
           />
           <Stat
-            icon={Clock}
+            icon={Clock3}
             label="Last sync"
             value={stats ? formatRelative(stats.last_successful_sync) : "—"}
             loading={loading}
